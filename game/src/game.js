@@ -390,13 +390,15 @@ export function createWorld({ seed = 7, audio = null } = {}) {
       }
     }
 
-    for (let i = state.hostiles.length - 1; i >= 0; i -= 1) {
-      const bullet = state.hostiles[i];
+    // Snapshot the list: hurt() replaces state.hostiles with a filtered array, so indexing
+    // the live array afterwards can hand back undefined (and crash on bullet.x).
+    for (const bullet of [...state.hostiles]) {
+      if (bullet.dead) continue;
       const d = Math.hypot(bullet.x - player.x, bullet.y - player.y);
       if (d < bullet.r + PLAYER.radius - 3) {
         if (player.iframes <= 0 && player.dashing <= 0) {
           hurt();
-          state.hostiles.splice(i, 1);
+          bullet.dead = true;
         }
       } else if (!bullet.grazed && d < PLAYER.radius + SCORE.grazeRadius && d > PLAYER.radius + bullet.r + 2) {
         bullet.grazed = true;
@@ -405,6 +407,7 @@ export function createWorld({ seed = 7, audio = null } = {}) {
         particles.spawn(bullet.x, bullet.y, 0, 0, 0.25, 2, COLORS.cyan);
       }
     }
+    state.hostiles = state.hostiles.filter((bullet) => !bullet.dead);
 
     for (let i = state.pickups.length - 1; i >= 0; i -= 1) {
       const pickup = state.pickups[i];

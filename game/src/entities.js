@@ -65,6 +65,7 @@ export function spawnBullet(list, x, y, vx, vy, opts = {}) {
     harm: opts.harm ?? true,
     life: opts.life ?? 7,
     grazed: false,
+    dead: false,
     trail: opts.trail ?? 0.9,
   });
 }
